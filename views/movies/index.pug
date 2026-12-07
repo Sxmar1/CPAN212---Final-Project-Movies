@@ -1,28 +1,53 @@
-//- ============================================================
-//- Movie List page (Movie-List Wireframe)   Owner: Kristopher Baijnauth
-//-
-//- >>> KRIS: build the movie grid + Filter sidebar here (FR-01). <<<
-//- `movies` is passed in from GET /movies in routes/movies.js.
-//- Each card should link to /movies/#{movie._id} and show name, year, rating.
-//- CSS classes .movie-grid, .movie-card, .poster, .filter-panel are
-//- already in public/css/style.css if you want to use them.
-//- ============================================================
 extends ../layout
 
 block content
   h1 Movie List
+
+  if currentUser
+    a.btn-primary(href="/movies/add") Add Movie
+
   .list-layout
     section.movie-grid-wrap
       if movies.length
-        //- KRIS: loop over movies here
-      else
-        p.empty No movies yet.
-          if currentUser
-            a(href="/movies/add") Add the first one.
-          else
-            a(href="/login") Log in
-            |  to add the first one.
+        .movie-grid
+          each movie in movies
+            a.movie-card(href="/movies/" + movie._id)
+              if movie.imageUrl
+                img.poster(src=movie.imageUrl, alt=movie.name)
+              else
+                .poster No Image
 
-    //- KRIS: Filter sidebar (Search, Genre, Movie List, Rating / Release)
+              h3= movie.name
+              p Release Year: #{movie.year}
+              p Rating: #{movie.rating}/10
+      else
+        if q || genre
+          p.empty No movies match your search.
+        else
+          p.empty No movies yet.
+            if currentUser
+              a(href="/movies/add") Add the first one.
+            else
+              a(href="/login") Log in
+              |  to add the first one.
+
     aside.filter-panel(aria-label="Filter")
       h2 Filter
+
+      form(action="/movies", method="GET")
+        .field
+          label(for="q") Search
+          input#q(type="text", name="q", value=q, placeholder="Search movies")
+
+        .field
+          label(for="genre") Genre
+          select#genre(name="genre")
+            option(value="") All Genres
+            each item in genres
+              option(value=item, selected=genre === item)= item
+
+        button.btn-primary(type="submit") Search
+        a.btn-outline(href="/movies") Reset
+
+      h3 Movie List
+      p Rating / Release

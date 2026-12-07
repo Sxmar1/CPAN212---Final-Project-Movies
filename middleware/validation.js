@@ -53,15 +53,55 @@ const loginRules = [
 ];
 
 // ---------- Movie (FR-04) ----------
-// >>> KRIS: add your movie rules here, e.g. <<<
-// const movieRules = [
-//   body('name').trim().isLength({ min: 1, max: 100 }).withMessage('...'),
-//   body('description').trim().isLength({ min: 10, max: 1000 }).withMessage('...'),
-//   body('year').isInt({ min: 1888, max: new Date().getFullYear() }).withMessage('...'),
-//   body('genres').custom(...),
-//   body('rating').isFloat({ min: 0, max: 10 }).withMessage('...'),
-// ];
-// Then add movieRules to module.exports below and use collectErrors(req)
-// in your POST routes the same way routes/auth.js does.
+const { genres } = require('../models/Movie');
 
-module.exports = { registerRules, loginRules, collectErrors };
+const movieRules = [
+  body('name')
+    .trim()
+    .isLength({ min: 1, max: 100 })
+    .withMessage('Movie name must be 1 to 100 characters.'),
+
+  body('description')
+    .trim()
+    .isLength({ min: 10, max: 1000 })
+    .withMessage('Description must be 10 to 1000 characters.'),
+
+  body('year')
+    .isInt({ min: 1888, max: new Date().getFullYear() })
+    .withMessage('Please enter a valid release year.'),
+
+  body('genres')
+    .customSanitizer(value => {
+      if (!value) return [];
+      return Array.isArray(value) ? value : [value];
+    })
+    .custom(value => {
+      return value.length > 0 &&
+        value.every(genre => genres.includes(genre));
+    })
+    .withMessage('Please select at least one valid genre.'),
+
+  body('rating')
+    .isFloat({ min: 0, max: 10 })
+    .withMessage('Rating must be between 0 and 10.')
+    .bail()
+    .matches(/^\d+(\.\d)?$/)
+    .withMessage('Rating can have only one decimal place.'),
+
+  body('director')
+    .optional()
+    .trim(),
+
+  body('imageUrl')
+    .trim()
+    .optional({ values: 'falsy' })
+    .isURL({ protocols: ['http', 'https'], require_protocol: true })
+    .withMessage('Please enter a valid image URL.')
+];
+
+module.exports = {
+  registerRules,
+  loginRules,
+  movieRules,
+  collectErrors
+};

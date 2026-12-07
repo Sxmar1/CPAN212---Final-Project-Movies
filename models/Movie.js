@@ -1,28 +1,78 @@
-// ============================================================
-// Movie model                       Owner: Kristopher Baijnauth
-//
-// >>> KRIS: finish this model (FR-01 to FR-06). <<<
-//
-// Only the `owner` field is filled in so far, because Samar's
-// ownership middleware (middleware/auth.js -> ensureOwner) reads it.
-// Please keep `owner` exactly as it is.
-//
-// Add these fields from Part 1, Section 4:
-//   name         String    required, trimmed, 1-100 characters
-//   description  String    required, trimmed, 10-1000 characters
-//   year         Number    required, whole number, 1888 to current year
-//   genres       [String]  required, at least one, from a fixed list
-//   rating       Number    required, 0-10, one decimal allowed
-//   createdAt    Date      automatic (timestamps option below)
-// ============================================================
 const mongoose = require('mongoose');
+
+const genres = [
+  'Action',
+  'Comedy',
+  'Drama',
+  'Horror',
+  'Romance',
+  'Sci-Fi',
+  'Thriller',
+  'Animation',
+  'Documentary'
+];
 
 const movieSchema = new mongoose.Schema(
   {
-    // KRIS: add name, description, year, genres, rating here.
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 1,
+      maxlength: 100
+    },
 
-    // Set from the logged-in user in the route (req.session.user.id),
-    // never from the form.
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 10,
+      maxlength: 1000
+    },
+
+    year: {
+      type: Number,
+      required: true,
+      min: 1888,
+      max: new Date().getFullYear(),
+      validate: Number.isInteger
+    },
+
+    genres: {
+      type: [String],
+      required: true,
+      enum: genres,
+      validate: {
+        validator: function (value) {
+          return value.length > 0;
+        },
+        message: 'Select at least one genre.'
+      }
+    },
+
+    rating: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 10,
+      validate: {
+        validator: function (value) {
+          return Number.isInteger(value * 10);
+        },
+        message: 'Rating can have only one decimal place.'
+      }
+    },
+
+    director: {
+      type: String,
+      trim: true
+    },
+
+    imageUrl: {
+      type: String,
+      trim: true
+    },
+
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -33,3 +83,4 @@ const movieSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('Movie', movieSchema);
+module.exports.genres = genres;

@@ -1,14 +1,99 @@
-//- ============================================================
-//- Edit Movie page (Edit-Details Wireframe) Owner: Kristopher Baijnauth
-//-
-//- >>> KRIS: build the Edit form here (FR-05). <<<
-//- Form: method="post" action=`/movies/${movie._id}/edit`
-//- Pre-fill the fields from `movie` (req.movie from ensureOwner).
-//- Buttons: Save changes / Cancel (back to /movies/:id) / Delete movie
-//- Delete is a separate form: method="post" action=`/movies/${movie._id}/delete`
-//- ============================================================
 extends ../layout
 
 block content
   section.form-card
     h1 Edit Movie
+
+    form(method="post", action="/movies/" + movie._id + "/edit")
+      .field
+        label(for="name") Movie Name
+        input#name(
+          type="text"
+          name="name"
+          value=movie.name
+          class=errors.name ? 'is-invalid' : ''
+          aria-invalid=errors.name ? 'true' : 'false'
+        )
+        if errors.name
+          p.field-error= errors.name
+
+      .field
+        label Genres
+        .genre-options
+          each genre in genres
+            label
+              input(
+                type="checkbox"
+                name="genres"
+                value=genre
+                checked=movie.genres && movie.genres.includes(genre)
+              )
+              | #{genre}
+        if errors.genres
+          p.field-error= errors.genres
+
+      .field
+        label(for="year") Release Year
+        input#year(
+          type="number"
+          name="year"
+          value=movie.year
+          class=errors.year ? 'is-invalid' : ''
+          aria-invalid=errors.year ? 'true' : 'false'
+        )
+        if errors.year
+          p.field-error= errors.year
+
+      .field
+        label(for="rating") Rating
+        input#rating(
+          type="number"
+          name="rating"
+          step="0.1"
+          value=movie.rating
+          class=errors.rating ? 'is-invalid' : ''
+          aria-invalid=errors.rating ? 'true' : 'false'
+        )
+        if errors.rating
+          p.field-error= errors.rating
+
+      .field
+        label(for="director") Director
+        input#director(
+          type="text"
+          name="director"
+          value=movie.director
+        )
+
+      .field
+        label(for="description") Summary
+        textarea#description(
+          name="description"
+          rows="5"
+          class=errors.description ? 'is-invalid' : ''
+          aria-invalid=errors.description ? 'true' : 'false'
+        )= movie.description
+        if errors.description
+          p.field-error= errors.description
+
+      .field
+        label(for="imageUrl") Image URL
+        input#imageUrl(
+          type="text"
+          name="imageUrl"
+          value=movie.imageUrl
+          class=errors.imageUrl ? 'is-invalid' : ''
+          aria-invalid=errors.imageUrl ? 'true' : 'false'
+        )
+        if errors.imageUrl
+          p.field-error= errors.imageUrl
+
+      .form-actions
+        a.btn-outline(href="/movies/" + movie._id) Cancel
+        button.btn-primary(type="submit") Save Changes
+
+    form(method="post", action="/movies/" + movie._id + "/delete")
+      button.delete-btn(type="submit") Delete Movie
+
+block scripts
+  script(src="/js/delete-movie.js")

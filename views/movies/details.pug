@@ -1,18 +1,45 @@
-//- ============================================================
-//- Movie Details page (Movie-Details Wireframe) Owner: Kristopher Baijnauth
-//-
-//- >>> KRIS: show all movie fields here (FR-02). <<<
-//- Show Edit / Delete only to the owner:
-//-   if currentUser && movie.owner.toString() === currentUser.id
-//-     a(href=`/movies/${movie._id}/edit`) Edit
-//-     form(action=`/movies/${movie._id}/delete` method="post")
-//-       button.delete-btn(type="submit") Delete
-//- (The server still checks ownership with ensureOwner, so hiding the
-//-  buttons is only for looks.)
-//- Add `block scripts` -> script(src="/js/delete-movie.js") for the
-//- "Are you sure?" confirm.
-//- ============================================================
 extends ../layout
 
 block content
-  a(href="/movies") &larr; Back to list
+  .movie-details
+    .movie-details-left
+      if movie.imageUrl
+        img.poster(src=movie.imageUrl, alt=movie.name)
+      else
+        .poster No Image
+
+      h1= movie.name
+
+      a.btn-outline(href="/movies") Back to List
+
+      if currentUser && movie.owner && movie.owner._id.toString() === currentUser.id.toString()
+        a.btn-primary(href="/movies/" + movie._id + "/edit") Edit
+
+        form(method="post", action="/movies/" + movie._id + "/delete")
+          button.delete-btn(type="submit") Delete
+
+    .movie-details-right
+      h2 Summary
+      p= movie.description
+
+      h3 Genres
+      p= movie.genres.join(', ')
+
+      h3 Release Year
+      p= movie.year
+
+      h3 Rating
+      .movie-rating
+        - const stars = Math.round(movie.rating / 2)
+        span= '★'.repeat(stars) + '☆'.repeat(5 - stars)
+        p #{movie.rating}/10
+
+      if movie.director
+        h3 Director
+        p= movie.director
+
+      h3 Added By
+      p= movie.owner ? movie.owner.username : 'Unknown'
+
+block scripts
+  script(src="/js/delete-movie.js")

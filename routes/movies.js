@@ -1,55 +1,181 @@
-// ============================================================
-// Movie routes                      Owner: Kristopher Baijnauth
-//
-// >>> KRIS: build your routes here (FR-01 to FR-06). <<<
-//
-// Samar's middleware is already imported for you. Use it exactly as
-// shown in the comments below so the route restrictions (FR-10) work.
-//
-//   Method + route           Purpose           Middleware to add
-//   GET  /movies             Movie list        (none - public)
-//   GET  /movies/add         Show Add form     ensureLoggedIn
-//   POST /movies/add         Save new movie    ensureLoggedIn, movieRules
-//   GET  /movies/:id         Movie details     (none - public)
-//   GET  /movies/:id/edit    Show Edit form    ensureLoggedIn, ensureOwner
-//   POST /movies/:id/edit    Save changes      ensureLoggedIn, ensureOwner, movieRules
-//   POST /movies/:id/delete  Delete movie      ensureLoggedIn, ensureOwner
-//
-// IMPORTANT: put GET /add ABOVE GET /:id, otherwise Express treats
-// "add" as an id.
-//
-// Handy things you get from Samar's code:
-//   req.session.user        -> { id, username } of the logged-in user (or undefined)
-//   currentUser (in Pug)    -> same object, for showing Edit/Delete buttons to the owner
-//   req.movie               -> the movie, already loaded by ensureOwner
-//   req.session.flash = { type: 'success', text: 'Movie added.' }
-//                           -> shows a friendly message on the next page (FR-12)
-//   res.status(404).render('error', { title: 'Movie not found', message: '...' })
-//                           -> friendly Not Found page (T11)
-//
-// When saving a new movie, set the owner from the session, never the form:
-//   owner: req.session.user.id
-// ============================================================
 const express = require('express');
-// const Movie = require('../models/Movie');
-const { ensureLoggedIn, ensureOwner } = require('../middleware/auth'); // eslint-disable-line no-unused-vars
-// const { movieRules, collectErrors } = require('../middleware/validation');
+const mongoose = require('mongoose');
+const Movie = require('../models/Movie');
+const { ensureLoggedIn, ensureOwner } = require('../middleware/auth');
+const { movieRules, collectErrors } = require('../middleware/validation');
 
 const router = express.Router();
+const genres = Movie.genres;
 
-// ---------- GET /movies (FR-01) ----------
-// PLACEHOLDER so the app runs and login/logout have somewhere to land.
-// KRIS: replace with a real query, e.g. const movies = await Movie.find().sort({ createdAt: -1 });
-// The navbar search box sends ?q=... here, so you can filter by name.
-router.get('/', (req, res) => {
-  res.render('movies/index', { title: 'Movie List', movies: [] });
+// GET /movies
+router.get('/', async (req, res, next) => {
+  try {
+    const filter = {};
+    const q = req.query.q || '';
+    const genre = req.query.genre || '';
+
+    if (typeof q === 'string' && q.trim()) {
+      const search = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.name = { $regex: search, $options: 'i' };
+    }
+
+    if (genres.includes(genre)) {
+      filter.genres = genre;
+    }
+
+    const movies = await Movie.find(filter).sort({ createdAt: -1 });
+
+    res.render('movies/index', {
+      title: 'Movie List',
+      movies,
+      genres,
+      q,
+      genre
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
-// ---------- GET  /movies/add       (FR-03) ----------  KRIS: add here, ensureLoggedIn
-// ---------- POST /movies/add       (FR-03, FR-04) ---  KRIS: add here, ensureLoggedIn
-// ---------- GET  /movies/:id       (FR-02) ----------  KRIS: add here, public
-// ---------- GET  /movies/:id/edit  (FR-05) ----------  KRIS: add here, ensureLoggedIn, ensureOwner
-// ---------- POST /movies/:id/edit  (FR-05) ----------  KRIS: add here, ensureLoggedIn, ensureOwner
-// ---------- POST /movies/:id/delete (FR-06) ---------  KRIS: add here, ensureLoggedIn, ensureOwner
+// GET /movies/add
+router.get('/add', ensureLoggedIn, (req, res) => {
+  res.render('movies/add', {
+    title: 'Add Movie',
+    genres,
+    movie: {},
+    errors: {}
+  });
+});
+
+// POST /movies/add
+router.post('/add', ensureLoggedIn, movieRules, async (req, res, next) => {
+  try {
+    const errors = collectErrors(req);
+
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).render('movies/add', {
+        title: 'Add Movie',
+        genres,
+        movie: req.body,
+        errors
+      });
+    }
+
+    const movie = await Movie.create({
+      name: req.body.name,
+      description: req.body.description,
+      year: req.body.year,
+      genres: req.body.genres,
+      rating: req.body.rating,
+      director: req.body.director,
+      imageUrl: req.body.imageUrl,
+      owner: req.session.user.id
+    });
+
+    req.session.flash = {
+      type: 'success',
+      text: 'Movie added.'
+    };
+
+    res.redirect('/movies/' + movie._id);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /movies/:id
+router.get('/:id', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).render('error', {
+        title: 'Movie not found',
+        message: 'We could not find that movie. It may have been deleted.'
+      });
+    }
+
+    const movie = await Movie.findById(req.params.id)
+      .populate('owner', 'username');
+
+    if (!movie) {
+      return res.status(404).render('error', {
+        title: 'Movie not found',
+        message: 'We could not find that movie. It may have been deleted.'
+      });
+    }
+
+    res.render('movies/details', {
+      title: movie.name,
+      movie
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /movies/:id/edit
+router.get('/:id/edit', ensureLoggedIn, ensureOwner, (req, res) => {
+  res.render('movies/edit', {
+    title: 'Edit Movie',
+    genres,
+    movie: req.movie,
+    errors: {}
+  });
+});
+
+// POST /movies/:id/edit
+router.post('/:id/edit', ensureLoggedIn, ensureOwner, movieRules, async (req, res, next) => {
+  try {
+    const errors = collectErrors(req);
+
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).render('movies/edit', {
+        title: 'Edit Movie',
+        genres,
+        movie: {
+          ...req.body,
+          _id: req.movie._id
+        },
+        errors
+      });
+    }
+
+    const movie = req.movie;
+
+    movie.name = req.body.name;
+    movie.description = req.body.description;
+    movie.year = req.body.year;
+    movie.genres = req.body.genres;
+    movie.rating = req.body.rating;
+    movie.director = req.body.director;
+    movie.imageUrl = req.body.imageUrl;
+
+    await movie.save();
+
+    req.session.flash = {
+      type: 'success',
+      text: 'Movie updated.'
+    };
+
+    res.redirect('/movies/' + movie._id);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /movies/:id/delete
+router.post('/:id/delete', ensureLoggedIn, ensureOwner, async (req, res, next) => {
+  try {
+    await req.movie.deleteOne();
+
+    req.session.flash = {
+      type: 'success',
+      text: 'Movie deleted.'
+    };
+
+    res.redirect('/movies');
+  } catch (err) {
+    next(err);
+  }
+});
 
 module.exports = router;
