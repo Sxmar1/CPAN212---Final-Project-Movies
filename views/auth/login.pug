@@ -1,0 +1,35 @@
+//- Login page (Login Wireframe)                Owner: Samar Chughtai
+extends ../layout
+
+block content
+  section.form-card
+    h1 Login
+    form(action="/login" method="post" novalidate)
+      .field
+        label(for="email") Email
+        input#email(
+          type="email" name="email" autocomplete="email" required
+          value=values.email
+          class=errors.email ? 'is-invalid' : ''
+          aria-invalid=errors.email ? 'true' : 'false'
+          aria-describedby=errors.email ? 'email-error' : false
+        )
+        if errors.email
+          p.field-error#email-error #{errors.email}
+
+      .field
+        label(for="password") Password
+        input#password(
+          type="password" name="password" autocomplete="current-password" required
+          class=errors.password ? 'is-invalid' : ''
+          aria-invalid=errors.password ? 'true' : 'false'
+          aria-describedby=errors.password ? 'password-error' : false
+        )
+        if errors.password
+          p.field-error#password-error #{errors.password}
+
+      button.btn-primary(type="submit") Sign In
+
+    p.switch-link
+      | Need an Account?
+      a(href="/register") Register

@@ -1,0 +1,42 @@
+//- ============================================================
+//- Base layout + navigation bar (from the wireframes)  Owner: Samar
+//- Guests see: Login/Register.  Logged-in users see: ADD MORE, LOG OUT.
+//- Every page extends this and fills `block content`.
+//- ============================================================
+doctype html
+html(lang="en")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title= title ? `${title} | Movies` : 'Movies'
+    link(rel="stylesheet" href="/css/style.css")
+  body
+    a.skip-link(href="#main") Skip to content
+    header.navbar
+      .nav-inner
+        a.logo(href="/movies") Movies
+        //- Search sends ?q= to the movie list. KRIS: read req.query.q in GET /movies.
+        form.search(action="/movies" method="get" role="search")
+          label.visually-hidden(for="nav-search") Search movies
+          span.search-icon(aria-hidden="true") &#9906;
+          input#nav-search(type="search" name="q" placeholder="Search")
+        nav.nav-actions(aria-label="Account")
+          if currentUser
+            span.nav-user Hi, #{currentUser.username}
+            //- KRIS: /movies/add is your route. The button is already here.
+            a.btn-outline(href="/movies/add") ADD MORE
+            form.inline(action="/logout" method="post")
+              button.btn-outline(type="submit") LOG OUT
+          else
+            a.btn-outline(href="/login") Login/Register
+
+    main#main.page
+      if flash
+        .flash(class=`flash-${flash.type}` role=(flash.type === 'error' ? 'alert' : 'status'))
+          strong= flash.type === 'error' ? 'Error: ' : (flash.type === 'success' ? 'Success: ' : 'Note: ')
+          | #{flash.text}
+      block content
+
+    footer.footer
+      p CPAN 212 &middot; Group 8 &middot; Movies Management
+    block scripts

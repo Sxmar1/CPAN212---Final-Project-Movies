@@ -1,0 +1,28 @@
+//- ============================================================
+//- Movie List page (Movie-List Wireframe)   Owner: Kristopher Baijnauth
+//-
+//- >>> KRIS: build the movie grid + Filter sidebar here (FR-01). <<<
+//- `movies` is passed in from GET /movies in routes/movies.js.
+//- Each card should link to /movies/#{movie._id} and show name, year, rating.
+//- CSS classes .movie-grid, .movie-card, .poster, .filter-panel are
+//- already in public/css/style.css if you want to use them.
+//- ============================================================
+extends ../layout
+
+block content
+  h1 Movie List
+  .list-layout
+    section.movie-grid-wrap
+      if movies.length
+        //- KRIS: loop over movies here
+      else
+        p.empty No movies yet.
+          if currentUser
+            a(href="/movies/add") Add the first one.
+          else
+            a(href="/login") Log in
+            |  to add the first one.
+
+    //- KRIS: Filter sidebar (Search, Genre, Movie List, Rating / Release)
+    aside.filter-panel(aria-label="Filter")
+      h2 Filter

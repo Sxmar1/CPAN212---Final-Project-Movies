@@ -1,0 +1,32 @@
+//- Registration page (Register Wireframe)     Owner: Samar Chughtai
+//- Placeholders match the wireframe; hidden labels keep it accessible.
+extends ../layout
+
+mixin field(name, label, type, autocomplete, keepValue)
+  .field.field-compact
+    label.visually-hidden(for=name)= label
+    input(
+      id=name name=name type=type placeholder=label autocomplete=autocomplete required
+      value=keepValue ? values[name] : false
+      class=errors[name] ? 'is-invalid' : ''
+      aria-invalid=errors[name] ? 'true' : 'false'
+      aria-describedby=errors[name] ? `${name}-error` : false
+    )
+    if errors[name]
+      p.field-error(id=`${name}-error`)= errors[name]
+
+block content
+  section.form-card
+    h1 Register
+    form(action="/register" method="post" novalidate)
+      +field('username', 'Username', 'text', 'username', true)
+      +field('email', 'Email', 'email', 'email', true)
+      +field('password', 'Password', 'password', 'new-password', false)
+      p.hint 8+ characters, with at least one letter and one number.
+      +field('confirmPassword', 'Confirm Password', 'password', 'new-password', false)
+
+      button.btn-primary(type="submit") Register
+
+    p.switch-link
+      | Already have an account?
+      a(href="/login") Login

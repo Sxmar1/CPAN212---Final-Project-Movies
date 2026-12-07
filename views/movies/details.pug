@@ -1,0 +1,18 @@
+//- ============================================================
+//- Movie Details page (Movie-Details Wireframe) Owner: Kristopher Baijnauth
+//-
+//- >>> KRIS: show all movie fields here (FR-02). <<<
+//- Show Edit / Delete only to the owner:
+//-   if currentUser && movie.owner.toString() === currentUser.id
+//-     a(href=`/movies/${movie._id}/edit`) Edit
+//-     form(action=`/movies/${movie._id}/delete` method="post")
+//-       button.delete-btn(type="submit") Delete
+//- (The server still checks ownership with ensureOwner, so hiding the
+//-  buttons is only for looks.)
+//- Add `block scripts` -> script(src="/js/delete-movie.js") for the
+//- "Are you sure?" confirm.
+//- ============================================================
+extends ../layout
+
+block content
+  a(href="/movies") &larr; Back to list

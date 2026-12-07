@@ -1,0 +1,14 @@
+//- ============================================================
+//- Edit Movie page (Edit-Details Wireframe) Owner: Kristopher Baijnauth
+//-
+//- >>> KRIS: build the Edit form here (FR-05). <<<
+//- Form: method="post" action=`/movies/${movie._id}/edit`
+//- Pre-fill the fields from `movie` (req.movie from ensureOwner).
+//- Buttons: Save changes / Cancel (back to /movies/:id) / Delete movie
+//- Delete is a separate form: method="post" action=`/movies/${movie._id}/delete`
+//- ============================================================
+extends ../layout
+
+block content
+  section.form-card
+    h1 Edit Movie
