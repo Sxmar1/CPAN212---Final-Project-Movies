@@ -40,7 +40,7 @@ function ensureGuest(req, res, next) {
 // Use after ensureLoggedIn.
 async function ensureOwner(req, res, next) {
   try {
-    const { id } = req.params;
+    const id = req.params.id;
 
     // Invalid ID like /movies/abc -> friendly Not Found page, no crash (T11).
     if (!mongoose.isValidObjectId(id)) {
@@ -63,7 +63,7 @@ async function ensureOwner(req, res, next) {
         type: 'error',
         text: 'You can only edit or delete movies that you added.',
       };
-      return res.redirect(`/movies/${id}`);
+      return res.redirect('/movies/' + id);
     }
 
     req.movie = movie;

@@ -1,4 +1,3 @@
-
 # CPAN 212 – Group 8 – Movies Management Web App
 
 Express + Pug + Mongoose app where guests can browse movies and registered users can add, edit and delete the movies they added.

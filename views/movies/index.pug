@@ -3,9 +3,6 @@ extends ../layout
 block content
   h1 Movie List
 
-  if currentUser
-    a.btn-primary(href="/movies/add") Add Movie
-
   .list-layout
     section.movie-grid-wrap
       if movies.length
@@ -18,8 +15,9 @@ block content
                 .poster No Image
 
               h3= movie.name
-              p Release Year: #{movie.year}
-              p Rating: #{movie.rating}/10
+              p.card-meta
+                span= movie.year
+                span.rating-badge ★ #{movie.rating}/10
       else
         if q || genre
           p.empty No movies match your search.
@@ -46,8 +44,11 @@ block content
             each item in genres
               option(value=item, selected=genre === item)= item
 
-        button.btn-primary(type="submit") Search
-        a.btn-outline(href="/movies") Reset
+        .field
+          label(for="sort") Sort by
+          select#sort(name="sort")
+            each label, value in sortOptions
+              option(value=value, selected=sort === value)= label
 
-      h3 Movie List
-      p Rating / Release
+        button.btn-primary(type="submit") Apply
+        a.btn-outline(href="/movies") Reset

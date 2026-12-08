@@ -1,0 +1,102 @@
+//- Shared form fields for the Add and Edit movie pages.
+//- Expects: movie, genres, errors
+- const currentYear = new Date().getFullYear()
+
+.field
+  label(for="name") Movie Name
+  input#name(
+    type="text"
+    name="name"
+    maxlength="100"
+    value=movie.name
+    class=errors.name ? 'is-invalid' : ''
+    aria-invalid=errors.name ? 'true' : 'false'
+  )
+  if errors.name
+    p.field-error= errors.name
+
+.field
+  label Genres
+  .genre-options
+    each genre in genres
+      label
+        input(
+          type="checkbox"
+          name="genres"
+          value=genre
+          checked=movie.genres && movie.genres.includes(genre)
+        )
+        | #{genre}
+  if errors.genres
+    p.field-error= errors.genres
+
+.field
+  label(for="year") Release Year
+  input#year(
+    type="number"
+    name="year"
+    min="1888"
+    max=currentYear
+    placeholder=`1888 - ${currentYear}`
+    value=movie.year
+    class=errors.year ? 'is-invalid' : ''
+    aria-invalid=errors.year ? 'true' : 'false'
+  )
+  if errors.year
+    p.field-error= errors.year
+
+.field
+  label(for="rating") Rating (out of 10)
+  input#rating(
+    type="number"
+    name="rating"
+    min="0"
+    max="10"
+    step="0.1"
+    placeholder="e.g. 7.5 (out of /10)"
+    value=movie.rating
+    class=errors.rating ? 'is-invalid' : ''
+    aria-invalid=errors.rating ? 'true' : 'false'
+  )
+  if errors.rating
+    p.field-error= errors.rating
+
+.field
+  label(for="director") Director
+  input#director(
+    type="text"
+    name="director"
+    maxlength="100"
+    placeholder="Optional"
+    value=movie.director
+    class=errors.director ? 'is-invalid' : ''
+    aria-invalid=errors.director ? 'true' : 'false'
+  )
+  if errors.director
+    p.field-error= errors.director
+
+.field
+  label(for="description") Summary
+  textarea#description(
+    name="description"
+    rows="5"
+    maxlength="1000"
+    placeholder="At least 10 characters"
+    class=errors.description ? 'is-invalid' : ''
+    aria-invalid=errors.description ? 'true' : 'false'
+  )= movie.description
+  if errors.description
+    p.field-error= errors.description
+
+.field
+  label(for="imageUrl") Image URL
+  input#imageUrl(
+    type="text"
+    name="imageUrl"
+    placeholder="Optional, e.g. https://example.com/poster.jpg"
+    value=movie.imageUrl
+    class=errors.imageUrl ? 'is-invalid' : ''
+    aria-invalid=errors.imageUrl ? 'true' : 'false'
+  )
+  if errors.imageUrl
+    p.field-error= errors.imageUrl

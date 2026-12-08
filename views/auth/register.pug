@@ -1,29 +1,54 @@
 //- Registration page (Register Wireframe)     Owner: Samar Chughtai
-//- Placeholders match the wireframe; hidden labels keep it accessible.
+//- Placeholders match the wireframe. The labels are hidden on screen
+//- but screen readers still read them.
+//- If a field has an error, it gets the "is-invalid" class (pink box)
+//- and the message is shown under it.
 extends ../layout
-
-mixin field(name, label, type, autocomplete, keepValue)
-  .field.field-compact
-    label.visually-hidden(for=name)= label
-    input(
-      id=name name=name type=type placeholder=label autocomplete=autocomplete required
-      value=keepValue ? values[name] : false
-      class=errors[name] ? 'is-invalid' : ''
-      aria-invalid=errors[name] ? 'true' : 'false'
-      aria-describedby=errors[name] ? `${name}-error` : false
-    )
-    if errors[name]
-      p.field-error(id=`${name}-error`)= errors[name]
 
 block content
   section.form-card
     h1 Register
     form(action="/register" method="post" novalidate)
-      +field('username', 'Username', 'text', 'username', true)
-      +field('email', 'Email', 'email', 'email', true)
-      +field('password', 'Password', 'password', 'new-password', false)
+
+      .field.field-compact
+        label.visually-hidden(for="username") Username
+        input#username(
+          type="text" name="username" placeholder="Username" autocomplete="username" required
+          value=values.username
+          class=errors.username ? 'is-invalid' : ''
+        )
+        if errors.username
+          p.field-error= errors.username
+
+      .field.field-compact
+        label.visually-hidden(for="email") Email
+        input#email(
+          type="email" name="email" placeholder="Email" autocomplete="email" required
+          value=values.email
+          class=errors.email ? 'is-invalid' : ''
+        )
+        if errors.email
+          p.field-error= errors.email
+
+      //- Password fields never get their old value back, for safety.
+      .field.field-compact
+        label.visually-hidden(for="password") Password
+        input#password(
+          type="password" name="password" placeholder="Password" autocomplete="new-password" required
+          class=errors.password ? 'is-invalid' : ''
+        )
+        if errors.password
+          p.field-error= errors.password
       p.hint 8+ characters, with at least one letter and one number.
-      +field('confirmPassword', 'Confirm Password', 'password', 'new-password', false)
+
+      .field.field-compact
+        label.visually-hidden(for="confirmPassword") Confirm Password
+        input#confirmPassword(
+          type="password" name="confirmPassword" placeholder="Confirm Password" autocomplete="new-password" required
+          class=errors.confirmPassword ? 'is-invalid' : ''
+        )
+        if errors.confirmPassword
+          p.field-error= errors.confirmPassword
 
       button.btn-primary(type="submit") Register
 

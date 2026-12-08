@@ -1,4 +1,6 @@
 //- Login page (Login Wireframe)                Owner: Samar Chughtai
+//- If a field has an error, it gets the "is-invalid" class (pink box)
+//- and the message is shown under it.
 extends ../layout
 
 block content
@@ -11,22 +13,18 @@ block content
           type="email" name="email" autocomplete="email" required
           value=values.email
           class=errors.email ? 'is-invalid' : ''
-          aria-invalid=errors.email ? 'true' : 'false'
-          aria-describedby=errors.email ? 'email-error' : false
         )
         if errors.email
-          p.field-error#email-error #{errors.email}
+          p.field-error= errors.email
 
       .field
         label(for="password") Password
         input#password(
           type="password" name="password" autocomplete="current-password" required
           class=errors.password ? 'is-invalid' : ''
-          aria-invalid=errors.password ? 'true' : 'false'
-          aria-describedby=errors.password ? 'password-error' : false
         )
         if errors.password
-          p.field-error#password-error #{errors.password}
+          p.field-error= errors.password
 
       button.btn-primary(type="submit") Sign In
 

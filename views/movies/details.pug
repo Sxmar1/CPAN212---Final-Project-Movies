@@ -23,7 +23,9 @@ block content
       p= movie.description
 
       h3 Genres
-      p= movie.genres.join(', ')
+      .genre-tags
+        each g in movie.genres
+          span.tag= g
 
       h3 Release Year
       p= movie.year

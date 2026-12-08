@@ -34,8 +34,11 @@ const movieSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 1888,
-      max: new Date().getFullYear(),
-      validate: Number.isInteger
+      validate: {
+        // Checked each time, so the newest allowed year updates by itself.
+        validator: value => Number.isInteger(value) && value <= new Date().getFullYear(),
+        message: 'Release year must be a whole number and not in the future.'
+      }
     },
 
     genres: {
@@ -65,7 +68,8 @@ const movieSchema = new mongoose.Schema(
 
     director: {
       type: String,
-      trim: true
+      trim: true,
+      maxlength: 100
     },
 
     imageUrl: {

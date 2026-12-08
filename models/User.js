@@ -9,8 +9,10 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+// How many times bcrypt scrambles the password. 10 is the usual choice.
 const SALT_ROUNDS = 10;
 
+// Note: [true, 'message'] means "this rule, and this message if it fails".
 const userSchema = new mongoose.Schema(
   {
     username: {
@@ -35,25 +37,22 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
   },
+  // Adds createdAt automatically when a user is made.
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
-// Hash a plain-text password and store only the hash.
-userSchema.methods.setPassword = async function setPassword(plainPassword) {
+// Our own methods. Every user from the database can call these,
+// for example: await user.setPassword('abc12345')
+// (They use "function" instead of "=>" so that "this" means the user.)
+
+// Turn the plain password into a hash and save only the hash.
+userSchema.methods.setPassword = async function (plainPassword) {
   this.passwordHash = await bcrypt.hash(plainPassword, SALT_ROUNDS);
 };
 
-// Compare a login attempt against the stored hash.
-userSchema.methods.checkPassword = function checkPassword(plainPassword) {
-  return bcrypt.compare(plainPassword, this.passwordHash);
+// Check a login attempt against the saved hash. Gives back true or false.
+userSchema.methods.checkPassword = async function (plainPassword) {
+  return await bcrypt.compare(plainPassword, this.passwordHash);
 };
-
-// Never send the hash out if a user document is ever turned into JSON.
-userSchema.set('toJSON', {
-  transform: (doc, ret) => {
-    delete ret.passwordHash;
-    return ret;
-  },
-});
 
 module.exports = mongoose.model('User', userSchema);

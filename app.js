@@ -36,19 +36,28 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- Sessions (stored in MongoDB) ----------
 // Only the session ID is kept in the cookie (Part 1, Section 7).
-if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+// The real session data (who is logged in) is saved in MongoDB.
+const ONE_DAY_IN_SECONDS = 60 * 60 * 24;
+const isProduction = process.env.NODE_ENV === 'production';
+
+// When the app is online (e.g. Render/Heroku) it sits behind a proxy.
+// This line lets secure cookies work there.
+if (isProduction) {
+  app.set('trust proxy', 1);
+}
+
 app.use(
   session({
-    name: 'sid',
-    secret: SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    store: MongoStore.create({ mongoUrl: MONGODB_URI, ttl: 60 * 60 * 24 }), // 1 day
+    name: 'sid',                  // cookie name
+    secret: SESSION_SECRET,       // used to sign the cookie
+    resave: false,                // don't save the session if nothing changed
+    saveUninitialized: false,     // don't make a session until we store something
+    store: MongoStore.create({ mongoUrl: MONGODB_URI, ttl: ONE_DAY_IN_SECONDS }),
     cookie: {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 1000 * 60 * 60 * 24,
+      httpOnly: true,             // browser JavaScript can't read the cookie
+      sameSite: 'lax',            // helps block requests from other websites
+      secure: isProduction,       // only send over https when online
+      maxAge: ONE_DAY_IN_SECONDS * 1000, // maxAge is in milliseconds
     },
   })
 );
@@ -59,7 +68,7 @@ app.use(messages);
 // ---------- Routes ----------
 app.use('/', indexRoutes);
 app.use('/', authRoutes); // /register, /login, /logout
-app.use('/movies', movieRoutes); // KRIS: all movie routes live in routes/movies.js
+app.use('/movies', movieRoutes); // movie routes (Kris)
 
 // ---------- 404 ----------
 app.use((req, res) => {
@@ -71,7 +80,8 @@ app.use((req, res) => {
 
 // ---------- Error handler ----------
 // Logs the real error on the server and shows the user a plain message.
-// eslint-disable-next-line no-unused-vars
+// Express knows this is the error handler because it has 4 inputs
+// (err, req, res, next), so "next" must stay even though we don't use it.
 app.use((err, req, res, next) => {
   console.error(err);
 

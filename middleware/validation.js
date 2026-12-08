@@ -8,19 +8,28 @@ const { body, validationResult } = require('express-validator');
 
 // Turn express-validator results into { fieldName: 'message' },
 // keeping only the first message for each field.
+// Example result: { email: 'Please enter your email.', password: '...' }
 function collectErrors(req) {
   const errors = {};
-  validationResult(req)
-    .array()
-    .forEach((err) => {
-      if (!errors[err.path]) errors[err.path] = err.msg;
-    });
+  const list = validationResult(req).array();
+
+  for (const err of list) {
+    // err.path is the field name, err.msg is the message.
+    if (!errors[err.path]) {
+      errors[err.path] = err.msg;
+    }
+  }
+
   return errors;
 }
 
 // ---------- Registration (FR-07) ----------
 // Section 7: valid + unique email, password at least 8 characters
 // with letters and numbers, and the password must be re-entered.
+//
+// How to read a rule: body('email') picks the field, then each step
+// checks one thing. withMessage() is the message for the step before it.
+// bail() means "stop here if this step failed" so only one message shows.
 const registerRules = [
   body('username')
     .trim()
@@ -39,7 +48,11 @@ const registerRules = [
     .matches(/[0-9]/).withMessage('Password must include at least one number.'),
   body('confirmPassword')
     .notEmpty().withMessage('Please confirm your password.').bail()
-    .custom((value, { req }) => value === req.body.password).withMessage('Password mismatch.'),
+    // custom() runs our own check. It passes if it returns true.
+    .custom((value, options) => {
+      return value === options.req.body.password;
+    })
+    .withMessage('Password mismatch.'),
 ];
 
 // ---------- Login (FR-08) ----------
@@ -66,9 +79,13 @@ const movieRules = [
     .isLength({ min: 10, max: 1000 })
     .withMessage('Description must be 10 to 1000 characters.'),
 
+  // The current year is checked on every request, so it updates by itself.
   body('year')
-    .isInt({ min: 1888, max: new Date().getFullYear() })
-    .withMessage('Please enter a valid release year.'),
+    .isInt({ min: 1888 })
+    .withMessage('Please enter a valid release year (1888 or later).')
+    .bail()
+    .custom(value => Number(value) <= new Date().getFullYear())
+    .withMessage('Release year cannot be in the future.'),
 
   body('genres')
     .customSanitizer(value => {
@@ -82,15 +99,18 @@ const movieRules = [
     .withMessage('Please select at least one valid genre.'),
 
   body('rating')
+    .trim()
     .isFloat({ min: 0, max: 10 })
-    .withMessage('Rating must be between 0 and 10.')
+    .withMessage('Rating must be a number out of 10 (0 to 10).')
     .bail()
     .matches(/^\d+(\.\d)?$/)
-    .withMessage('Rating can have only one decimal place.'),
+    .withMessage('Rating can have only one decimal place (e.g. 7.5).'),
 
   body('director')
-    .optional()
-    .trim(),
+    .trim()
+    .optional({ values: 'falsy' })
+    .isLength({ max: 100 })
+    .withMessage('Director name must be 100 characters or fewer.'),
 
   body('imageUrl')
     .trim()

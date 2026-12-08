@@ -7,12 +7,30 @@ const { movieRules, collectErrors } = require('../middleware/validation');
 const router = express.Router();
 const genres = Movie.genres;
 
+// Sort choices for the filter sidebar: value -> label shown in the dropdown
+const sortOptions = {
+  newest: 'Recently added',
+  'rating-high': 'Rating: high to low',
+  'rating-low': 'Rating: low to high',
+  'year-new': 'Release: newest first',
+  'year-old': 'Release: oldest first'
+};
+
+const sortQueries = {
+  newest: { createdAt: -1 },
+  'rating-high': { rating: -1, createdAt: -1 },
+  'rating-low': { rating: 1, createdAt: -1 },
+  'year-new': { year: -1, createdAt: -1 },
+  'year-old': { year: 1, createdAt: -1 }
+};
+
 // GET /movies
 router.get('/', async (req, res, next) => {
   try {
     const filter = {};
     const q = req.query.q || '';
     const genre = req.query.genre || '';
+    const sort = sortQueries[req.query.sort] ? req.query.sort : 'newest';
 
     if (typeof q === 'string' && q.trim()) {
       const search = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -23,14 +41,16 @@ router.get('/', async (req, res, next) => {
       filter.genres = genre;
     }
 
-    const movies = await Movie.find(filter).sort({ createdAt: -1 });
+    const movies = await Movie.find(filter).sort(sortQueries[sort]);
 
     res.render('movies/index', {
       title: 'Movie List',
       movies,
       genres,
+      sortOptions,
       q,
-      genre
+      genre,
+      sort
     });
   } catch (err) {
     next(err);
@@ -67,8 +87,8 @@ router.post('/add', ensureLoggedIn, movieRules, async (req, res, next) => {
       year: req.body.year,
       genres: req.body.genres,
       rating: req.body.rating,
-      director: req.body.director,
-      imageUrl: req.body.imageUrl,
+      director: req.body.director || undefined,
+      imageUrl: req.body.imageUrl || undefined,
       owner: req.session.user.id
     });
 
@@ -146,8 +166,8 @@ router.post('/:id/edit', ensureLoggedIn, ensureOwner, movieRules, async (req, re
     movie.year = req.body.year;
     movie.genres = req.body.genres;
     movie.rating = req.body.rating;
-    movie.director = req.body.director;
-    movie.imageUrl = req.body.imageUrl;
+    movie.director = req.body.director || undefined;
+    movie.imageUrl = req.body.imageUrl || undefined;
 
     await movie.save();
 
