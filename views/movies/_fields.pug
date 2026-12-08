@@ -1,7 +1,8 @@
-//- Shared form fields for the Add and Edit movie pages.
-//- Expects: movie, genres, errors
+//- This part is where we keep the form fields that the Add and Edit movie pages share.
+//- It needs: movie, genres and errors.
 - const currentYear = new Date().getFullYear()
 
+//- This part is where the user types the movie name.
 .field
   label(for="name") Movie Name
   input#name(
@@ -15,6 +16,7 @@
   if errors.name
     p.field-error= errors.name
 
+//- This part is where the user ticks one or more genres.
 .field
   label Genres
   .genre-options
@@ -30,6 +32,7 @@
   if errors.genres
     p.field-error= errors.genres
 
+//- This part is where the user enters the release year (1888 up to this year).
 .field
   label(for="year") Release Year
   input#year(
@@ -45,6 +48,7 @@
   if errors.year
     p.field-error= errors.year
 
+//- This part is where the user enters a rating out of 10.
 .field
   label(for="rating") Rating (out of 10)
   input#rating(
@@ -61,6 +65,7 @@
   if errors.rating
     p.field-error= errors.rating
 
+//- This part is where the user can add the director (optional).
 .field
   label(for="director") Director
   input#director(
@@ -75,6 +80,7 @@
   if errors.director
     p.field-error= errors.director
 
+//- This part is where the user writes the movie summary.
 .field
   label(for="description") Summary
   textarea#description(
@@ -88,6 +94,7 @@
   if errors.description
     p.field-error= errors.description
 
+//- This part is where the user can add a poster image link (optional).
 .field
   label(for="imageUrl") Image URL
   input#imageUrl(

@@ -1,11 +1,4 @@
-// ============================================================
-// Account routes                           Owner: Samar Chughtai
-//   GET  /register   Show registration form   Guest only   (FR-07)
-//   POST /register   Create account           Guest only   (FR-07)
-//   GET  /login      Show login form          Guest only   (FR-08)
-//   POST /login      Log in                   Guest only   (FR-08)
-//   POST /logout     End session              Logged in    (FR-09)
-// ============================================================
+// This part is where we handle the account pages: register, login and logout.
 const express = require('express');
 const User = require('../models/User');
 const { ensureGuest, ensureLoggedIn } = require('../middleware/auth');
@@ -13,15 +6,10 @@ const { registerRules, loginRules, collectErrors } = require('../middleware/vali
 
 const router = express.Router();
 
-// Log the user in by saving them in the session, then redirect.
-//
-// req.session.regenerate() throws away the old session and makes a new
-// one with a new ID. This stops "session fixation" (someone planting a
-// session ID before you log in). It uses a callback, so the redirect
-// happens inside it.
+// This part is where we log the user in by saving them in a new session, then redirect.
+// A new session is made on login to keep the account safe.
 function logUserIn(req, res, next, user, message) {
-  // Remember where the user was trying to go before logging in.
-  // We read it now because regenerate() wipes the old session.
+  // This part is where we remember the page the user wanted before logging in.
   let goTo = '/movies';
   if (req.session.returnTo) {
     goTo = req.session.returnTo;
@@ -38,7 +26,7 @@ function logUserIn(req, res, next, user, message) {
     };
     req.session.flash = { type: 'success', text: message };
 
-    // Make sure the session is saved before we leave the page.
+    // This part is where we save the session first, then go to the next page.
     req.session.save((saveErr) => {
       if (saveErr) {
         return next(saveErr);
@@ -48,25 +36,24 @@ function logUserIn(req, res, next, user, message) {
   });
 }
 
-// ---------- Register ----------
+// This part is where we show the register page.
 router.get('/register', ensureGuest, (req, res) => {
   res.render('auth/register', { title: 'Register', values: {}, errors: {} });
 });
 
+// This part is where we create a new account from the register form.
 router.post('/register', ensureGuest, registerRules, async (req, res, next) => {
   const username = req.body.username;
   const email = req.body.email;
   const password = req.body.password;
 
-  // Values to put back in the form if there is an error.
-  // We never send the password back.
+  // This part is where we keep the typed values to put back in the form (never the password).
   const values = { username: username, email: email };
 
-  // Errors from registerRules (middleware/validation.js).
   const errors = collectErrors(req);
 
   try {
-    // Is the email already used? (T07) Only check if the email itself was valid.
+    // This part is where we check if the email is already used.
     if (!errors.email) {
       const emailTaken = await User.exists({ email: email });
       if (emailTaken) {
@@ -74,7 +61,7 @@ router.post('/register', ensureGuest, registerRules, async (req, res, next) => {
       }
     }
 
-    // Is the username already used?
+    // This part is where we check if the username is already used.
     if (!errors.username) {
       const usernameTaken = await User.exists({ username: username });
       if (usernameTaken) {
@@ -82,20 +69,19 @@ router.post('/register', ensureGuest, registerRules, async (req, res, next) => {
       }
     }
 
-    // If there are any errors, show the form again with the messages.
+    // This part is where we show the form again with the error messages.
     if (Object.keys(errors).length > 0) {
       return res.status(400).render('auth/register', { title: 'Register', values: values, errors: errors });
     }
 
-    // Create the user. setPassword() saves a hash, not the real password.
+    // This part is where we save the new user with a hashed password and log them in.
     const user = new User({ username: username, email: email });
     await user.setPassword(password);
     await user.save();
 
     logUserIn(req, res, next, user, 'Welcome, ' + user.username + '! Your account has been created.');
   } catch (err) {
-    // Error code 11000 means MongoDB found a duplicate.
-    // This only happens if two people sign up with the same details at the same moment.
+    // This part is where we handle two people signing up with the same details at the same time.
     if (err.code === 11000) {
       if (err.keyPattern && err.keyPattern.username) {
         errors.username = 'That username is taken. Please choose another.';
@@ -109,17 +95,17 @@ router.post('/register', ensureGuest, registerRules, async (req, res, next) => {
   }
 });
 
-// ---------- Login ----------
+// This part is where we show the login page.
 router.get('/login', ensureGuest, (req, res) => {
   res.render('auth/login', { title: 'Login', values: {}, errors: {} });
 });
 
+// This part is where we check the email and password and log the user in.
 router.post('/login', ensureGuest, loginRules, async (req, res, next) => {
   const email = req.body.email;
   const password = req.body.password;
   const values = { email: email };
 
-  // Errors from loginRules (empty email, bad email format, empty password).
   const errors = collectErrors(req);
   if (Object.keys(errors).length > 0) {
     return res.status(400).render('auth/login', { title: 'Login', values: values, errors: errors });
@@ -133,8 +119,8 @@ router.post('/login', ensureGuest, loginRules, async (req, res, next) => {
       passwordIsCorrect = await user.checkPassword(password);
     }
 
-    // Show the same message whether the email or the password was wrong,
-    // so nobody can find out which emails have accounts (T05).
+    // This part is where we show the same message for a wrong email or a wrong password,
+    // so nobody can find out which emails have accounts.
     if (!passwordIsCorrect) {
       return res.status(401).render('auth/login', {
         title: 'Login',
@@ -149,9 +135,7 @@ router.post('/login', ensureGuest, loginRules, async (req, res, next) => {
   }
 });
 
-// ---------- Logout ----------
-// Throws away the logged-in session and starts a new empty one that only
-// holds the goodbye message, then goes back to the movie list (T09).
+// This part is where we log the user out and go back to the movie list.
 router.post('/logout', ensureLoggedIn, (req, res, next) => {
   req.session.regenerate((err) => {
     if (err) {

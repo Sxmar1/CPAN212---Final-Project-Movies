@@ -1,13 +1,7 @@
-// ============================================================
-// CPAN 212 Final Project - Group 8 - Movies Management Web App
-// Express + Pug + Mongoose
-//
-// App setup, MongoDB connection, sessions,
-// friendly messages and error pages:        Samar Chughtai
-// Movie routes (mounted at /movies):        Kristopher Baijnauth
-// ============================================================
+// This part is where we load the settings from the .env file.
 require('dotenv').config();
 
+// This part is where we bring in the packages and our own files that the app needs.
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
@@ -17,60 +11,60 @@ const connectDB = require('./config/database');
 const messages = require('./middleware/messages');
 const indexRoutes = require('./routes/index');
 const authRoutes = require('./routes/auth');
-const movieRoutes = require('./routes/movies'); // Kris
+const movieRoutes = require('./routes/movies');
 
+// This part is where we set the port, the database address and the session secret.
+// If the .env file does not have them, the default values are used.
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/cpan212_movies';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'dev-only-secret-change-me';
 
 const app = express();
 
-// ---------- View engine (Pug) ----------
+// This part is where we tell Express to use the Pug pages in the views folder.
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'pug');
 
-// ---------- Body parsing + static files ----------
+// This part is where we read form data and share the files in the public folder (CSS and JS).
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ---------- Sessions (stored in MongoDB) ----------
-// Only the session ID is kept in the cookie (Part 1, Section 7).
-// The real session data (who is logged in) is saved in MongoDB.
+// This part is where we set up sessions so the app remembers who is logged in.
+// The cookie only holds the session ID. The real session data is saved in MongoDB.
 const ONE_DAY_IN_SECONDS = 60 * 60 * 24;
 const isProduction = process.env.NODE_ENV === 'production';
 
-// When the app is online (e.g. Render/Heroku) it sits behind a proxy.
-// This line lets secure cookies work there.
+// This part is where we let secure cookies work when the app is hosted online behind a proxy.
 if (isProduction) {
   app.set('trust proxy', 1);
 }
 
 app.use(
   session({
-    name: 'sid',                  // cookie name
-    secret: SESSION_SECRET,       // used to sign the cookie
-    resave: false,                // don't save the session if nothing changed
-    saveUninitialized: false,     // don't make a session until we store something
+    name: 'sid',
+    secret: SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
     store: MongoStore.create({ mongoUrl: MONGODB_URI, ttl: ONE_DAY_IN_SECONDS }),
     cookie: {
-      httpOnly: true,             // browser JavaScript can't read the cookie
-      sameSite: 'lax',            // helps block requests from other websites
-      secure: isProduction,       // only send over https when online
-      maxAge: ONE_DAY_IN_SECONDS * 1000, // maxAge is in milliseconds
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isProduction,
+      maxAge: ONE_DAY_IN_SECONDS * 1000,
     },
   })
 );
 
-// currentUser + one-time flash message for every view
+// This part is where the logged-in user and the one-time message are sent to every page.
 app.use(messages);
 
-// ---------- Routes ----------
+// This part is where we connect the website addresses to the route files.
 app.use('/', indexRoutes);
-app.use('/', authRoutes); // /register, /login, /logout
-app.use('/movies', movieRoutes); // movie routes (Kris)
+app.use('/', authRoutes);
+app.use('/movies', movieRoutes);
 
-// ---------- 404 ----------
+// This part is where we show a "Page not found" page when the address does not exist.
 app.use((req, res) => {
   res.status(404).render('error', {
     title: 'Page not found',
@@ -78,14 +72,11 @@ app.use((req, res) => {
   });
 });
 
-// ---------- Error handler ----------
-// Logs the real error on the server and shows the user a plain message.
-// Express knows this is the error handler because it has 4 inputs
-// (err, req, res, next), so "next" must stay even though we don't use it.
+// This part is where we catch any errors, log them, and show the user a simple message.
+// Express needs all 4 inputs (err, req, res, next) to know this is the error handler.
 app.use((err, req, res, next) => {
   console.error(err);
 
-  // A bad MongoDB id that slipped past a route (e.g. /movies/abc).
   if (err.name === 'CastError') {
     return res.status(404).render('error', {
       title: 'Not found',
@@ -99,7 +90,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-// ---------- Start ----------
+// This part is where we connect to MongoDB and then start the server.
 connectDB(MONGODB_URI)
   .then(() => {
     app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));

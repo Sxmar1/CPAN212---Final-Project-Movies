@@ -1,3 +1,4 @@
+//- This part is where we show the Add Movie page using the shared form fields.
 extends ../layout
 
 block content
@@ -7,6 +8,7 @@ block content
     form(method="post", action="/movies/add")
       include _fields
 
+      //- This part is where the Cancel and Save buttons are.
       .form-actions
         a.btn-outline(href="/movies") Cancel
         button.btn-primary(type="submit") Save Movie

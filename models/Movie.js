@@ -1,5 +1,7 @@
+// This part is where we describe how a movie is saved in MongoDB.
 const mongoose = require('mongoose');
 
+// This part is where we list the genres a user can pick from.
 const genres = [
   'Action',
   'Comedy',
@@ -12,6 +14,7 @@ const genres = [
   'Documentary'
 ];
 
+// This part is where we set the fields of a movie and the rules for each one.
 const movieSchema = new mongoose.Schema(
   {
     name: {
@@ -30,12 +33,12 @@ const movieSchema = new mongoose.Schema(
       maxlength: 1000
     },
 
+    // This part is where the year must be a whole number and not in the future.
     year: {
       type: Number,
       required: true,
       min: 1888,
       validate: {
-        // Checked each time, so the newest allowed year updates by itself.
         validator: value => Number.isInteger(value) && value <= new Date().getFullYear(),
         message: 'Release year must be a whole number and not in the future.'
       }
@@ -53,6 +56,7 @@ const movieSchema = new mongoose.Schema(
       }
     },
 
+    // This part is where the rating must be 0 to 10 with only one decimal place.
     rating: {
       type: Number,
       required: true,
@@ -77,6 +81,7 @@ const movieSchema = new mongoose.Schema(
       trim: true
     },
 
+    // This part is where we save which user added the movie.
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

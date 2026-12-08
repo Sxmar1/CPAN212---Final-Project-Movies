@@ -1,8 +1,5 @@
-//- Registration page (Register Wireframe)     Owner: Samar Chughtai
-//- Placeholders match the wireframe. The labels are hidden on screen
-//- but screen readers still read them.
-//- If a field has an error, it gets the "is-invalid" class (pink box)
-//- and the message is shown under it.
+//- This part is where we show the register form.
+//- If a field has an error, the box turns red and the message shows under it.
 extends ../layout
 
 block content
@@ -30,7 +27,7 @@ block content
         if errors.email
           p.field-error= errors.email
 
-      //- Password fields never get their old value back, for safety.
+      //- This part is where we ask for the password. It is never filled back in, for safety.
       .field.field-compact
         label.visually-hidden(for="password") Password
         input#password(
@@ -52,6 +49,7 @@ block content
 
       button.btn-primary(type="submit") Register
 
+    //- This part is where we link to the login page.
     p.switch-link
       | Already have an account?
       a(href="/login") Login

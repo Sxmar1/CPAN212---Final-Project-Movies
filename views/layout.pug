@@ -1,29 +1,26 @@
-//- ============================================================
-//- Base layout + navigation bar (from the wireframes)  Owner: Samar
-//- Guests see: Login/Register.  Logged-in users see: ADD MORE, LOG OUT.
-//- Every page extends this and fills `block content`.
-//- ============================================================
+//- This part is where we build the main layout that every page uses (navbar, messages, footer).
 doctype html
 html(lang="en")
   head
     meta(charset="utf-8")
     meta(name="viewport" content="width=device-width, initial-scale=1")
     title= title ? `${title} | Movies` : 'Movies'
-    //- Fonts from Google Fonts: Bebas Neue (headings) and Inter (text)
+    //- This part is where we load the fonts and our stylesheet.
     link(rel="preconnect" href="https://fonts.googleapis.com")
     link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
     link(rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap")
     link(rel="stylesheet" href="/css/style.css")
   body
     a.skip-link(href="#main") Skip to content
+    //- This part is where we show the navbar with the logo, search box and account buttons.
     header.navbar
       .nav-inner
         a.logo(href="/movies") Movies
-        //- Search sends ?q= to the movie list and keeps the text after searching.
         form.search(action="/movies" method="get" role="search")
           label.visually-hidden(for="nav-search") Search movies
           span.search-icon(aria-hidden="true") &#9906;
           input#nav-search(type="search" name="q" placeholder="Search" value=q)
+        //- This part is where logged-in users see ADD MORE and LOG OUT, and guests see Login/Register.
         nav.nav-actions(aria-label="Account")
           if currentUser
             span.nav-user Hi, #{currentUser.username}
@@ -34,7 +31,7 @@ html(lang="en")
             a.btn-outline(href="/login") Login/Register
 
     main#main.page
-      //- One-time message (FR-12). The class picks the colour: flash-success, flash-error or flash-info.
+      //- This part is where we show the one-time success, error or info message.
       if flash
         .flash(class="flash-" + flash.type role="status")
           if flash.type === 'error'
@@ -43,10 +40,11 @@ html(lang="en")
             strong Success:
           else
             strong Note:
-          //- The two spaces after | add one space before the text.
           |  #{flash.text}
+      //- This part is where each page puts its own content.
       block content
 
+    //- This part is where we show the footer.
     footer.footer
       p CPAN 212 &middot; Group 8 &middot; Movies Management
     block scripts

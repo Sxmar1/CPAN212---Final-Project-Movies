@@ -1,23 +1,10 @@
-// ============================================================
-// Access-control middleware                Owner: Samar Chughtai
-// FR-10: restrict add, edit and delete. Guests and non-owners are
-// blocked, even when they type the URL in directly.
-//
-// How Kris uses these in routes/movies.js:
-//   router.get('/add',          ensureLoggedIn, ...)
-//   router.post('/add',         ensureLoggedIn, ...)
-//   router.get('/:id/edit',     ensureLoggedIn, ensureOwner, ...)
-//   router.post('/:id/edit',    ensureLoggedIn, ensureOwner, ...)
-//   router.post('/:id/delete',  ensureLoggedIn, ensureOwner, ...)
-//
-// ensureOwner loads the movie and puts it on req.movie, so the
-// route does not need to look it up again.
-// ============================================================
+// This part is where we check who is allowed to see a page.
+// Guests and users who do not own a movie are blocked, even if they type the address directly.
 const mongoose = require('mongoose');
 const Movie = require('../models/Movie');
 
-// Only logged-in users get through. Guests go to the login page and
-// come back to the page they wanted after logging in.
+// This part is where only logged-in users can continue.
+// Guests are sent to the login page, and we remember the page they wanted.
 function ensureLoggedIn(req, res, next) {
   if (req.session.user) return next();
 
@@ -28,7 +15,7 @@ function ensureLoggedIn(req, res, next) {
   return res.redirect('/login');
 }
 
-// Only guests get through (login and register pages).
+// This part is where only guests can continue (used for the login and register pages).
 function ensureGuest(req, res, next) {
   if (!req.session.user) return next();
 
@@ -36,13 +23,13 @@ function ensureGuest(req, res, next) {
   return res.redirect('/movies');
 }
 
-// Only the user who added the movie gets through.
-// Use after ensureLoggedIn.
+// This part is where only the user who added the movie can edit or delete it.
+// It finds the movie and saves it on req.movie so the route can use it.
 async function ensureOwner(req, res, next) {
   try {
     const id = req.params.id;
 
-    // Invalid ID like /movies/abc -> friendly Not Found page, no crash (T11).
+    // This part is where we show "Movie not found" if the ID is not valid (like /movies/abc).
     if (!mongoose.isValidObjectId(id)) {
       return res.status(404).render('error', {
         title: 'Movie not found',
@@ -50,6 +37,7 @@ async function ensureOwner(req, res, next) {
       });
     }
 
+    // This part is where we show "Movie not found" if no movie has this ID.
     const movie = await Movie.findById(id);
     if (!movie) {
       return res.status(404).render('error', {
@@ -58,6 +46,7 @@ async function ensureOwner(req, res, next) {
       });
     }
 
+    // This part is where we block the user if they did not add this movie.
     if (!movie.owner || movie.owner.toString() !== req.session.user.id) {
       req.session.flash = {
         type: 'error',

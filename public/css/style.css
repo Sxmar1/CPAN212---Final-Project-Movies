@@ -1,38 +1,15 @@
-/* ============================================================
-   CPAN 212 - Group 8 - Movies
-   Theme: "Cinema Night" - dark navy background with a gold accent.
-
-   Shared layout, nav, forms, messages:  Samar Chughtai
-   Movie list, cards, details, filter:   Kristopher Baijnauth
-
-   Sections in this file:
-     1. Colours and fonts (variables)
-     2. Basics
-     3. Navigation bar
-     4. Buttons
-     5. Page, headings, footer
-     6. Messages (flash)
-     7. Forms (login, register, add, edit)
-     8. Error page
-     9. Movie list + filter
-    10. Movie details
-    11. Small screens
-   ============================================================ */
-
-
-/* ---------- 1. Colours and fonts ----------
-   Change a colour here and it changes everywhere. */
+/* This part is where we set the colours and fonts used on every page. */
 :root {
-  --bg: #0f1420;          /* page background (deep navy) */
-  --surface: #171d2b;     /* cards and panels */
-  --surface-2: #1f2737;   /* inputs, hover */
-  --border: #2c3548;      /* thin lines */
+  --bg: #0f1420;
+  --surface: #171d2b;
+  --surface-2: #1f2737;
+  --border: #2c3548;
 
-  --text: #ece9e2;        /* main text (warm white) */
-  --muted: #9aa3b5;       /* less important text */
+  --text: #ece9e2;
+  --muted: #9aa3b5;
 
-  --gold: #f5b942;        /* accent colour */
-  --gold-dark: #d99a1e;   /* accent on hover */
+  --gold: #f5b942;
+  --gold-dark: #d99a1e;
 
   --error: #ff6b6b;
   --success: #4cd18a;
@@ -43,12 +20,10 @@
   --font-title: "Bebas Neue", Impact, sans-serif;
   --font-text: "Inter", "Segoe UI", Arial, sans-serif;
 
-  /* Makes dropdowns, checkboxes and number boxes dark too */
   color-scheme: dark;
 }
 
-
-/* ---------- 2. Basics ---------- */
+/* This part is where we set the basic page style (background, text and links). */
 * {
   box-sizing: border-box;
 }
@@ -57,7 +32,6 @@ body {
   margin: 0;
   font-family: var(--font-text);
   color: var(--text);
-  /* A soft gold glow at the top, fading into navy */
   background: radial-gradient(circle at top, #1c2438 0%, var(--bg) 55%);
   background-color: var(--bg);
   min-height: 100vh;
@@ -70,7 +44,7 @@ a {
   color: var(--gold);
 }
 
-/* Hidden on screen, but screen readers still read it */
+/* This part is where text is hidden on screen but screen readers can still read it. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -80,7 +54,7 @@ a {
   white-space: nowrap;
 }
 
-/* "Skip to content" link: only shows when you press Tab */
+/* This part is where the "Skip to content" link only shows when you press Tab. */
 .skip-link {
   position: absolute;
   left: -999px;
@@ -95,14 +69,13 @@ a {
   top: 8px;
 }
 
-/* Gold outline when using the keyboard */
+/* This part is where a gold outline shows when using the keyboard. */
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
-
-/* ---------- 3. Navigation bar ---------- */
+/* This part is where we style the navigation bar, the logo and the search box. */
 .navbar {
   background: rgba(10, 14, 22, 0.9);
   border-bottom: 1px solid var(--border);
@@ -132,7 +105,7 @@ a {
   gap: 6px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 999px;   /* pill shape */
+  border-radius: 999px;
   padding: 6px 14px;
 }
 
@@ -153,7 +126,7 @@ a {
 }
 
 .nav-actions {
-  margin-left: auto;   /* pushes the buttons to the right */
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -169,10 +142,7 @@ form.inline {
   margin: 0;
 }
 
-
-/* ---------- 4. Buttons ---------- */
-
-/* Main button: gold */
+/* This part is where we style the main gold button. */
 .btn-primary {
   display: block;
   width: 50%;
@@ -196,7 +166,7 @@ form.inline {
   background: var(--gold-dark);
 }
 
-/* Second button: see-through with a thin border */
+/* This part is where we style the see-through button with a thin border. */
 .btn-outline {
   display: inline-block;
   padding: 7px 16px;
@@ -216,7 +186,7 @@ form.inline {
   color: var(--gold);
 }
 
-/* Delete button: red outline, fills red on hover */
+/* This part is where we style the red delete button. */
 .delete-btn {
   padding: 10px 20px;
   font: inherit;
@@ -233,10 +203,9 @@ form.inline {
   color: #141414;
 }
 
-
-/* ---------- 5. Page, headings, footer ---------- */
+/* This part is where we style the page area, the headings and the footer. */
 .page {
-  flex: 1;   /* fills the space so the footer stays at the bottom */
+  flex: 1;
   width: 100%;
   max-width: 1150px;
   margin: 0 auto;
@@ -255,7 +224,7 @@ h1 {
   margin: 0 0 28px;
 }
 
-/* Short gold line under each page title */
+/* This part is where a short gold line is added under each page title. */
 h1::after {
   content: "";
   display: block;
@@ -285,8 +254,7 @@ h3 {
   border-top: 1px solid var(--border);
 }
 
-
-/* ---------- 6. Messages (flash) ---------- */
+/* This part is where we style the success, error and info messages. */
 .flash {
   padding: 12px 16px;
   margin-bottom: 24px;
@@ -303,10 +271,7 @@ h3 {
 .flash-error strong   { color: var(--error); }
 .flash-info strong    { color: var(--info); }
 
-
-/* ---------- 7. Forms ---------- */
-
-/* The box around a form */
+/* This part is where we style the box around the forms. */
 .form-card {
   max-width: 460px;
   margin: 24px auto;
@@ -351,7 +316,7 @@ h3 {
   color: #6c7488;
 }
 
-/* Gold border when you click into a box */
+/* This part is where a box gets a gold border when you click into it. */
 .field input:focus,
 .field textarea:focus,
 .field select:focus {
@@ -359,7 +324,7 @@ h3 {
   border-color: var(--gold);
 }
 
-/* Field with an error: red border + red message */
+/* This part is where a field with an error gets a red border and a red message. */
 .field .is-invalid {
   border-color: var(--error);
 }
@@ -370,7 +335,7 @@ h3 {
   color: var(--error);
 }
 .field-error::before {
-  content: "\26A0  ";   /* warning sign */
+  content: "\26A0  ";
 }
 
 .hint {
@@ -389,7 +354,7 @@ h3 {
   font-weight: 600;
 }
 
-/* Add / Edit movie form: wider, labels on the left */
+/* This part is where the Add and Edit movie form is wider with labels on the left. */
 .movie-form {
   max-width: 780px;
 }
@@ -406,10 +371,10 @@ h3 {
 }
 
 .movie-form .field-error {
-  grid-column: 2;   /* keep the message under the input */
+  grid-column: 2;
 }
 
-/* Genre checkboxes in 3 columns */
+/* This part is where the genre checkboxes are shown in 3 columns. */
 .genre-options {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -433,7 +398,7 @@ h3 {
 .genre-options input[type="checkbox"] {
   width: auto;
   padding: 0;
-  accent-color: var(--gold);   /* gold tick */
+  accent-color: var(--gold);
 }
 
 .form-actions {
@@ -460,14 +425,12 @@ h3 {
   border-top: 1px solid var(--border);
 }
 
-
-/* ---------- 8. Error page ---------- */
+/* This part is where we style the error page. */
 .error-card {
   text-align: center;
   padding: 60px 0;
 }
 
-/* Centre the gold line under the title on this page */
 .error-card h1::after {
   margin-left: auto;
   margin-right: auto;
@@ -482,10 +445,7 @@ h3 {
   width: auto;
 }
 
-
-/* ---------- 9. Movie list + filter ---------- */
-
-/* Movies on the left, filter on the right */
+/* This part is where the movie list is on the left and the filter is on the right. */
 .list-layout {
   display: grid;
   grid-template-columns: 1fr 240px;
@@ -509,7 +469,7 @@ h3 {
   transition: transform 0.2s, border-color 0.2s;
 }
 
-/* Card lifts up and gets a gold border on hover */
+/* This part is where a movie card lifts up and turns gold when you hover on it. */
 .movie-card:hover {
   transform: translateY(-4px);
   border-color: var(--gold);
@@ -521,16 +481,16 @@ h3 {
   text-transform: none;
   letter-spacing: 0;
   color: var(--text);
-  overflow-wrap: anywhere;   /* long names wrap instead of overflowing */
+  overflow-wrap: anywhere;
 }
 
-/* Poster image (or the "No Image" box) */
+/* This part is where we style the poster image (or the "No Image" box). */
 .poster {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 2 / 3;   /* movie poster shape */
+  aspect-ratio: 2 / 3;
   object-fit: cover;
   color: var(--muted);
   font-size: 0.85rem;
@@ -563,9 +523,9 @@ h3 {
   margin-left: 4px;
 }
 
-/* Filter box on the right */
+/* This part is where we style the filter box. */
 .filter-panel {
-  align-self: start;   /* don't stretch to the full height */
+  align-self: start;
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -599,10 +559,7 @@ h3 {
   text-align: center;
 }
 
-
-/* ---------- 10. Movie details ---------- */
-
-/* Poster on the left, info on the right */
+/* This part is where the details page shows the poster on the left and the info on the right. */
 .movie-details {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -676,17 +633,14 @@ h3 {
   border-radius: 999px;
 }
 
-
-/* ---------- 11. Small screens ---------- */
-
-/* Tablets */
+/* This part is where the page changes for tablets. */
 @media (max-width: 900px) {
   .movie-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-/* Small tablets: filter goes above/below the list */
+/* This part is where the filter moves under the list on small tablets. */
 @media (max-width: 800px) {
   .list-layout {
     grid-template-columns: 1fr;
@@ -706,7 +660,7 @@ h3 {
   }
 }
 
-/* Phones */
+/* This part is where the page changes for phones. */
 @media (max-width: 640px) {
   .nav-inner {
     gap: 12px;

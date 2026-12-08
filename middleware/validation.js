@@ -1,20 +1,13 @@
-// ============================================================
-// Server-side input validation (express-validator)
-//
-// Register + login rules          Owner: Samar Chughtai
-// Movie rules (add/edit)          Owner: Kristopher Baijnauth (see bottom)
-// ============================================================
+// This part is where we check the form data on the server before saving anything.
 const { body, validationResult } = require('express-validator');
 
-// Turn express-validator results into { fieldName: 'message' },
+// This part is where we turn the validation results into { fieldName: 'message' },
 // keeping only the first message for each field.
-// Example result: { email: 'Please enter your email.', password: '...' }
 function collectErrors(req) {
   const errors = {};
   const list = validationResult(req).array();
 
   for (const err of list) {
-    // err.path is the field name, err.msg is the message.
     if (!errors[err.path]) {
       errors[err.path] = err.msg;
     }
@@ -23,13 +16,9 @@ function collectErrors(req) {
   return errors;
 }
 
-// ---------- Registration (FR-07) ----------
-// Section 7: valid + unique email, password at least 8 characters
-// with letters and numbers, and the password must be re-entered.
-//
-// How to read a rule: body('email') picks the field, then each step
-// checks one thing. withMessage() is the message for the step before it.
-// bail() means "stop here if this step failed" so only one message shows.
+// This part is where we set the rules for the register form.
+// Each step checks one thing, withMessage() is the message if it fails,
+// and bail() stops at the first problem so only one message shows.
 const registerRules = [
   body('username')
     .trim()
@@ -48,14 +37,13 @@ const registerRules = [
     .matches(/[0-9]/).withMessage('Password must include at least one number.'),
   body('confirmPassword')
     .notEmpty().withMessage('Please confirm your password.').bail()
-    // custom() runs our own check. It passes if it returns true.
     .custom((value, options) => {
       return value === options.req.body.password;
     })
     .withMessage('Password mismatch.'),
 ];
 
-// ---------- Login (FR-08) ----------
+// This part is where we set the rules for the login form.
 const loginRules = [
   body('email')
     .trim()
@@ -65,7 +53,7 @@ const loginRules = [
   body('password').notEmpty().withMessage('Please enter your password.'),
 ];
 
-// ---------- Movie (FR-04) ----------
+// This part is where we set the rules for the add and edit movie forms.
 const { genres } = require('../models/Movie');
 
 const movieRules = [
@@ -79,7 +67,7 @@ const movieRules = [
     .isLength({ min: 10, max: 1000 })
     .withMessage('Description must be 10 to 1000 characters.'),
 
-  // The current year is checked on every request, so it updates by itself.
+  // This part is where we check the year. The current year is read each time, so it updates by itself.
   body('year')
     .isInt({ min: 1888 })
     .withMessage('Please enter a valid release year (1888 or later).')
@@ -87,6 +75,7 @@ const movieRules = [
     .custom(value => Number(value) <= new Date().getFullYear())
     .withMessage('Release year cannot be in the future.'),
 
+  // This part is where we make sure genres is always a list and every genre is allowed.
   body('genres')
     .customSanitizer(value => {
       if (!value) return [];
@@ -106,6 +95,7 @@ const movieRules = [
     .matches(/^\d+(\.\d)?$/)
     .withMessage('Rating can have only one decimal place (e.g. 7.5).'),
 
+  // This part is where we check the optional fields only when the user fills them in.
   body('director')
     .trim()
     .optional({ values: 'falsy' })

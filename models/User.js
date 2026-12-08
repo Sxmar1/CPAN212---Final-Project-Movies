@@ -1,18 +1,11 @@
-// ============================================================
-// User model                               Owner: Samar Chughtai
-// Fields follow Part 1, Section 4 (database design):
-//   username      String  required, unique, 3-30 chars, letters/numbers/underscores
-//   email         String  required, unique, valid format, stored lowercase
-//   passwordHash  String  required, hash only (plain password is never saved)
-//   createdAt     Date    automatic
-// ============================================================
+// This part is where we describe how a user is saved in MongoDB.
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
-// How many times bcrypt scrambles the password. 10 is the usual choice.
+// This part is where we set how strong the password hashing is. 10 is the usual choice.
 const SALT_ROUNDS = 10;
 
-// Note: [true, 'message'] means "this rule, and this message if it fails".
+// This part is where we set the fields of a user and the message to show if a rule fails.
 const userSchema = new mongoose.Schema(
   {
     username: {
@@ -37,20 +30,15 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
   },
-  // Adds createdAt automatically when a user is made.
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
-// Our own methods. Every user from the database can call these,
-// for example: await user.setPassword('abc12345')
-// (They use "function" instead of "=>" so that "this" means the user.)
-
-// Turn the plain password into a hash and save only the hash.
+// This part is where we turn the plain password into a hash and save only the hash.
 userSchema.methods.setPassword = async function (plainPassword) {
   this.passwordHash = await bcrypt.hash(plainPassword, SALT_ROUNDS);
 };
 
-// Check a login attempt against the saved hash. Gives back true or false.
+// This part is where we check a login password against the saved hash (gives true or false).
 userSchema.methods.checkPassword = async function (plainPassword) {
   return await bcrypt.compare(plainPassword, this.passwordHash);
 };

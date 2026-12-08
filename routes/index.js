@@ -1,4 +1,4 @@
-// Home page: the Movie List is the main page (see Navigation Map).
+// This part is where the home page sends the user to the movie list.
 const express = require('express');
 
 const router = express.Router();

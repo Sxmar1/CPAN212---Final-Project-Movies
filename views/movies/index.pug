@@ -1,9 +1,11 @@
+//- This part is where we show the movie list page with the filter box.
 extends ../layout
 
 block content
   h1 Movie List
 
   .list-layout
+    //- This part is where we show a card for each movie.
     section.movie-grid-wrap
       if movies.length
         .movie-grid
@@ -19,6 +21,7 @@ block content
                 span= movie.year
                 span.rating-badge ★ #{movie.rating}/10
       else
+        //- This part is where we show a message when there are no movies to show.
         if q || genre
           p.empty No movies match your search.
         else
@@ -29,6 +32,7 @@ block content
               a(href="/login") Log in
               |  to add the first one.
 
+    //- This part is where the user can search, pick a genre and sort the movies.
     aside.filter-panel(aria-label="Filter")
       h2 Filter
 
