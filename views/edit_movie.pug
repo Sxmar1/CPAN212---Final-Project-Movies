@@ -1,0 +1,18 @@
+//- This part is where we show the Edit Movie page using the shared form fields.
+extends layout
+
+block content
+  section.form-card.movie-form
+    h1 Edit Movie
+
+    form(method="POST" action="/movies/edit/" + movie._id)
+      include partials/movie_fields
+
+      //- This part is where the Cancel and Save buttons are.
+      .form-actions
+        a.btn-outline(href="/movies/" + movie._id) Cancel
+        button.btn-primary(type="submit") Save Changes
+
+    //- This part is where the owner can delete the movie (main.js sends the DELETE request).
+    .delete-form
+      a.delete-btn.delete-movie(href="#" data-id=movie._id) Delete Movie

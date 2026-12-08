@@ -1,0 +1,25 @@
+//- This part is where we show the login form.
+extends layout
+
+block content
+  section.form-card
+    h1 Login
+
+    form(method="POST" action="/users/login")
+      .field
+        label(for="email") Email
+        input#email(type="email" name="email" class=error ? 'is-invalid' : '')
+
+      .field
+        label(for="password") Password
+        input#password(type="password" name="password" class=error ? 'is-invalid' : '')
+        //- This part is where we show "Invalid credentials." if the login did not work.
+        if error
+          p.field-error= error
+
+      button.btn-primary(type="submit") Sign In
+
+    //- This part is where we link to the register page.
+    p.switch-link
+      | Need an Account?
+      a(href="/users/register") Register

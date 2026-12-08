@@ -1,12 +1,12 @@
 //- This part is where we show all the details of one movie.
-extends ../layout
+extends layout
 
 block content
   .movie-details
     //- This part is where we show the poster, the title and the buttons.
     .movie-details-left
       if movie.imageUrl
-        img.poster(src=movie.imageUrl, alt=movie.name)
+        img.poster(src=movie.imageUrl alt=movie.name)
       else
         .poster No Image
 
@@ -14,12 +14,10 @@ block content
 
       a.btn-outline(href="/movies") Back to List
 
-      //- This part is where only the owner sees the Edit and Delete buttons.
-      if currentUser && movie.owner && movie.owner._id.toString() === currentUser.id.toString()
-        a.btn-primary(href="/movies/" + movie._id + "/edit") Edit
-
-        form(method="post", action="/movies/" + movie._id + "/delete")
-          button.delete-btn(type="submit") Delete
+      //- This part is where only the user who added the movie sees Edit and Delete.
+      if user && movie.owner && movie.owner._id.equals(user._id)
+        a.btn-primary(href="/movies/edit/" + movie._id) Edit
+        a.delete-btn.delete-movie(href="#" data-id=movie._id) Delete
 
     //- This part is where we show the summary, genres, year, rating, director and who added it.
     .movie-details-right
@@ -28,8 +26,8 @@ block content
 
       h3 Genres
       .genre-tags
-        each g in movie.genres
-          span.tag= g
+        each genre in movie.genres
+          span.tag= genre
 
       h3 Release Year
       p= movie.year
@@ -37,7 +35,7 @@ block content
       //- This part is where we turn the rating out of 10 into 5 stars.
       h3 Rating
       .movie-rating
-        - const stars = Math.round(movie.rating / 2)
+        - let stars = Math.round(movie.rating / 2)
         span= '★'.repeat(stars) + '☆'.repeat(5 - stars)
         p #{movie.rating}/10
 
@@ -47,7 +45,3 @@ block content
 
       h3 Added By
       p= movie.owner ? movie.owner.username : 'Unknown'
-
-//- This part is where we load the script that asks "Are you sure?" before deleting.
-block scripts
-  script(src="/js/delete-movie.js")

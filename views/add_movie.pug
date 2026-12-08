@@ -1,12 +1,12 @@
 //- This part is where we show the Add Movie page using the shared form fields.
-extends ../layout
+extends layout
 
 block content
   section.form-card.movie-form
     h1 Add Movie
 
-    form(method="post", action="/movies/add")
-      include _fields
+    form(method="POST" action="/movies/add")
+      include partials/movie_fields
 
       //- This part is where the Cancel and Save buttons are.
       .form-actions

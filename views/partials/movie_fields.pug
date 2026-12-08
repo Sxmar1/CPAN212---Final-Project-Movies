@@ -1,0 +1,54 @@
+//- This part is where we keep the form fields that the Add and Edit movie pages share.
+
+//- This part is where we make a mixin that shows the error message for a field (if there is one).
+mixin fieldError(name)
+  if errors[name]
+    p.field-error= errors[name].msg
+
+- let currentYear = new Date().getFullYear()
+
+//- This part is where the user types the movie name.
+.field
+  label(for="name") Movie Name
+  input#name(type="text" name="name" value=movie.name class=errors.name ? 'is-invalid' : '')
+  +fieldError('name')
+
+//- This part is where the user ticks one or more genres.
+.field
+  label Genres
+  .genre-options
+    each genre in genres
+      label
+        input(type="checkbox" name="genres" value=genre checked=movie.genres && movie.genres.includes(genre))
+        | #{genre}
+  +fieldError('genres')
+
+//- This part is where the user enters the release year.
+.field
+  label(for="year") Release Year
+  input#year(type="number" name="year" placeholder="1888 - " + currentYear value=movie.year class=errors.year ? 'is-invalid' : '')
+  +fieldError('year')
+
+//- This part is where the user enters a rating out of 10.
+.field
+  label(for="rating") Rating (out of 10)
+  input#rating(type="number" name="rating" step="0.1" placeholder="e.g. 7.5" value=movie.rating class=errors.rating ? 'is-invalid' : '')
+  +fieldError('rating')
+
+//- This part is where the user can add the director (optional).
+.field
+  label(for="director") Director
+  input#director(type="text" name="director" placeholder="Optional" value=movie.director class=errors.director ? 'is-invalid' : '')
+  +fieldError('director')
+
+//- This part is where the user writes the movie summary.
+.field
+  label(for="description") Summary
+  textarea#description(name="description" rows="5" placeholder="At least 10 characters" class=errors.description ? 'is-invalid' : '')= movie.description
+  +fieldError('description')
+
+//- This part is where the user can add a poster image link (optional).
+.field
+  label(for="imageUrl") Image URL
+  input#imageUrl(type="text" name="imageUrl" placeholder="Optional, e.g. https://example.com/poster.jpg" value=movie.imageUrl class=errors.imageUrl ? 'is-invalid' : '')
+  +fieldError('imageUrl')

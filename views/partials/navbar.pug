@@ -1,0 +1,17 @@
+//- This part is where we show the navbar with the logo, the search box and the account buttons.
+header.navbar
+  .nav-inner
+    a.logo(href="/movies") Movies
+
+    form.search(action="/movies" method="GET")
+      span.search-icon &#9906;
+      input(type="search" name="q" placeholder="Search" value=q)
+
+    //- This part is where logged-in users see ADD MORE and LOG OUT, and guests see Login/Register.
+    nav.nav-actions
+      if user
+        span.nav-user Hi, #{user.username}
+        a.btn-outline(href="/movies/add") ADD MORE
+        a.btn-outline(href="/users/logout") LOG OUT
+      else
+        a.btn-outline(href="/users/login") Login/Register

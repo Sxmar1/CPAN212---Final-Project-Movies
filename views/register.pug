@@ -1,0 +1,37 @@
+//- This part is where we show the register form.
+//- If a field has an error, the box turns red and the message shows under it.
+extends layout
+
+block content
+  section.form-card
+    h1 Register
+
+    form(method="POST" action="/users/register")
+      .field.field-compact
+        input(type="text" name="username" placeholder="Username" value=values.username class=errors.username ? 'is-invalid' : '')
+        if errors.username
+          p.field-error= errors.username.msg
+
+      .field.field-compact
+        input(type="email" name="email" placeholder="Email" value=values.email class=errors.email ? 'is-invalid' : '')
+        if errors.email
+          p.field-error= errors.email.msg
+
+      //- This part is where we ask for the password. It is never filled back in, for safety.
+      .field.field-compact
+        input(type="password" name="password" placeholder="Password" class=errors.password ? 'is-invalid' : '')
+        if errors.password
+          p.field-error= errors.password.msg
+      p.hint 8+ characters, with at least one letter and one number.
+
+      .field.field-compact
+        input(type="password" name="confirm_password" placeholder="Confirm Password" class=errors.confirm_password ? 'is-invalid' : '')
+        if errors.confirm_password
+          p.field-error= errors.confirm_password.msg
+
+      button.btn-primary(type="submit") Register
+
+    //- This part is where we link to the login page.
+    p.switch-link
+      | Already have an account?
+      a(href="/users/login") Login

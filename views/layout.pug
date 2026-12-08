@@ -1,50 +1,34 @@
-//- This part is where we build the main layout that every page uses (navbar, messages, footer).
+//- This part is where we build the main layout that every page uses.
 doctype html
 html(lang="en")
   head
     meta(charset="utf-8")
     meta(name="viewport" content="width=device-width, initial-scale=1")
-    title= title ? `${title} | Movies` : 'Movies'
+    title= title + ' | Movies'
     //- This part is where we load the fonts and our stylesheet.
-    link(rel="preconnect" href="https://fonts.googleapis.com")
-    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
     link(rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap")
     link(rel="stylesheet" href="/css/style.css")
   body
-    a.skip-link(href="#main") Skip to content
-    //- This part is where we show the navbar with the logo, search box and account buttons.
-    header.navbar
-      .nav-inner
-        a.logo(href="/movies") Movies
-        form.search(action="/movies" method="get" role="search")
-          label.visually-hidden(for="nav-search") Search movies
-          span.search-icon(aria-hidden="true") &#9906;
-          input#nav-search(type="search" name="q" placeholder="Search" value=q)
-        //- This part is where logged-in users see ADD MORE and LOG OUT, and guests see Login/Register.
-        nav.nav-actions(aria-label="Account")
-          if currentUser
-            span.nav-user Hi, #{currentUser.username}
-            a.btn-outline(href="/movies/add") ADD MORE
-            form.inline(action="/logout" method="post")
-              button.btn-outline(type="submit") LOG OUT
-          else
-            a.btn-outline(href="/login") Login/Register
+    //- This part is where we add the navbar from its own file.
+    include partials/navbar
 
-    main#main.page
-      //- This part is where we show the one-time success, error or info message.
-      if flash
-        .flash(class="flash-" + flash.type role="status")
-          if flash.type === 'error'
+    main.page
+      //- This part is where we show the one-time message (green for success, red for error).
+      if message
+        .flash(class="flash-" + message.type)
+          if message.type === 'error'
             strong Error:
-          else if flash.type === 'success'
-            strong Success:
           else
-            strong Note:
-          |  #{flash.text}
+            strong Success:
+          |  #{message.text}
+
       //- This part is where each page puts its own content.
       block content
 
     //- This part is where we show the footer.
     footer.footer
       p CPAN 212 &middot; Group 8 &middot; Movies Management
-    block scripts
+
+    //- This part is where we load jQuery and our main.js file.
+    script(src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js")
+    script(src="/js/main.js")

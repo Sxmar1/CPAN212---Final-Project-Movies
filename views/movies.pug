@@ -1,21 +1,20 @@
 //- This part is where we show the movie list page with the filter box.
-extends ../layout
+extends layout
 
 block content
   h1 Movie List
 
   .list-layout
     //- This part is where we show a card for each movie.
-    section.movie-grid-wrap
-      if movies.length
+    section
+      if movies.length > 0
         .movie-grid
           each movie in movies
             a.movie-card(href="/movies/" + movie._id)
               if movie.imageUrl
-                img.poster(src=movie.imageUrl, alt=movie.name)
+                img.poster(src=movie.imageUrl alt=movie.name)
               else
                 .poster No Image
-
               h3= movie.name
               p.card-meta
                 span= movie.year
@@ -26,33 +25,28 @@ block content
           p.empty No movies match your search.
         else
           p.empty No movies yet.
-            if currentUser
-              a(href="/movies/add") Add the first one.
-            else
-              a(href="/login") Log in
-              |  to add the first one.
 
     //- This part is where the user can search, pick a genre and sort the movies.
-    aside.filter-panel(aria-label="Filter")
+    aside.filter-panel
       h2 Filter
 
-      form(action="/movies", method="GET")
+      form(method="GET" action="/movies")
         .field
           label(for="q") Search
-          input#q(type="text", name="q", value=q, placeholder="Search movies")
+          input#q(type="text" name="q" value=q placeholder="Search movies")
 
         .field
           label(for="genre") Genre
           select#genre(name="genre")
             option(value="") All Genres
             each item in genres
-              option(value=item, selected=genre === item)= item
+              option(value=item selected=genre === item)= item
 
         .field
           label(for="sort") Sort by
           select#sort(name="sort")
-            each label, value in sortOptions
-              option(value=value, selected=sort === value)= label
+            each option, key in sortOptions
+              option(value=key selected=sort === key)= option.label
 
         button.btn-primary(type="submit") Apply
         a.btn-outline(href="/movies") Reset
