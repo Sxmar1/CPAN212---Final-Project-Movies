@@ -7,9 +7,9 @@ module.exports = function (passport) {
   // This part is where we check the email and password when someone logs in.
   passport.use(new LocalStrategy({ usernameField: 'email' }, async function (email, password, done) {
     try {
-      // This part is where we look for a user with this email.
+      // This part is where we look for a user with this email (and make sure it has a saved password).
       let user = await User.findOne({ email: email.toLowerCase().trim() });
-      if (!user) {
+      if (!user || !user.password) {
         return done(null, false, { message: 'Invalid credentials.' });
       }
 
